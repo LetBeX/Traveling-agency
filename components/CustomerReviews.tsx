@@ -1,6 +1,10 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { ArrowRight, Quote } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface Review {
   id: string;
@@ -150,129 +154,195 @@ const REVIEWS: Review[] = [
 ];
 
 const CustomerReviews: React.FC = () => {
-  const [bloomProgress, setBloomProgress] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
+  const stickyContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (sectionRef.current) {
-        const rect = sectionRef.current.getBoundingClientRect();
-        const sectionHeight = rect.height;
-        const viewportHeight = window.innerHeight;
-        
-        // Calculate progress based on how much of the section has been scrolled
-        const scrollStart = rect.top;
-        const progress = Math.max(0, Math.min(1, -scrollStart / (sectionHeight - viewportHeight)));
-        
-        setBloomProgress(progress);
-      }
-    };
+    const ctx = gsap.matchMedia();
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    // Only run the bloom animation on large screens (laptops/desktops)
+    ctx.add("(min-width: 1024px)", () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          pin: stickyContainerRef.current,
+          scrub: 1.5, // buttery smooth inertia scrub
+        }
+      });
+
+      // 1. Reveal main text content
+      tl.fromTo('.bloom-text',
+        { scale: 0.8, y: 100, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' },
+        0
+      );
+
+      // 2. Atmospheric glow fade in
+      tl.fromTo('.atmospheric-glow', 
+        { opacity: 0 }, 
+        { opacity: 0.6, duration: 1 }, 
+        0
+      );
+
+      // 3. Bloom Cards Animation
+      const cards = gsap.utils.toArray<HTMLElement>('.bloom-card');
+      cards.forEach((card) => {
+        const distance = parseFloat(card.dataset.distance || '0');
+        const angle = parseFloat(card.dataset.angle || '0');
+        const rotation = parseFloat(card.dataset.rotation || '0');
+        
+        const rad = (angle * Math.PI) / 180;
+        const tx = Math.cos(rad) * distance;
+        const ty = Math.sin(rad) * distance;
+
+        tl.fromTo(card,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.1 },
+          0
+        );
+
+        tl.fromTo(card,
+          { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 0.5, rotation: 0 },
+          { x: tx, y: ty, scale: 1, rotation: rotation, duration: 1, ease: 'power2.out' },
+          0
+        );
+      });
+    });
+    
+    return () => ctx.revert();
   }, []);
-
-  // Map progress for the text reveal (starts much sooner: at 5% progress)
-  const textOpacity = Math.max(0, Math.min(1, (bloomProgress - 0.05) * 3));
-  const textScale = 0.8 + (textOpacity * 0.2);
-  const textTranslate = 100 * (1 - textOpacity);
 
   return (
     <section 
       ref={sectionRef}
-      className="relative bg-black h-[250vh] -mt-64 z-50 overflow-visible"
+      className="relative bg-black lg:h-[250vh] z-50 selection:bg-cyan-500/30"
     >
-      {/* Sticky container for the animation - Removed overflow-hidden to allow blooming cards to paint outside bounds */}
-      <div className="sticky top-0 h-screen w-full flex items-center justify-center">
-        
-        {/* Content Header - Revealing from BEHIND the cards layer */}
-        <div 
-          className="max-w-[1400px] mx-auto px-6 text-center z-10 pointer-events-none transition-all duration-300"
-          style={{
-            opacity: textOpacity,
-            transform: `scale(${textScale}) translateY(${textTranslate}px)`,
-          }}
-        >
-          <p className="font-script text-4xl text-cyan-400 mb-6 drop-shadow-lg">Real people. Real departures.</p>
-          <h2 className="font-serif-premium text-6xl md:text-9xl text-white mb-8 leading-[0.9] uppercase tracking-tighter">
-            They Almost Didn’t<br />
-            <span className="italic">Go Either</span>
+      {/* =========================================
+          MOBILE LAYOUT (Native Horizontal Scroll)
+          ========================================= */}
+      <div className="block lg:hidden py-24 px-6 relative z-10 overflow-hidden">
+        {/* Light Atmospheric Glow Mobile */}
+        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
+
+        <div className="text-center mb-16 relative z-10">
+          <p className="font-script text-3xl text-cyan-400 mb-4 drop-shadow-lg">Real people. Real departures.</p>
+          <h2 className="font-serif-premium text-6xl text-white mb-6 leading-[1.0] uppercase tracking-tighter">
+            They Almost Didn’t
+            <span className="italic block mt-1">Go Either</span>
           </h2>
-          <p className="text-zinc-400 text-xl md:text-2xl font-medium max-w-3xl mx-auto mb-12">
+          <p className="text-zinc-400 text-lg font-medium max-w-xl mx-auto mb-8">
             Until they did. And now they don’t stop talking about it.
           </p>
-          <button className="group pointer-events-auto inline-flex items-center gap-6 px-12 py-6 bg-white text-black rounded-full font-black text-xs tracking-[0.4em] uppercase transition-all hover:bg-zinc-200 shadow-2xl active:scale-95">
-            See Their Stories
-            <ArrowRight size={20} className="transition-transform group-hover:translate-x-2" />
-          </button>
         </div>
 
-        {/* Bloom Cards Layer - Positioned ABOVE the text to allow reveal from behind */}
-        <div className="absolute inset-0 z-20 pointer-events-none">
-          {REVIEWS.map((review) => {
-            // Convert angle to radians
-            const rad = (review.baseAngle * Math.PI) / 180;
-            
-            // Bloom logic: 
-            // Using a power less than 1 (0.7) makes the bloom start MUCH faster/earlier in the scroll
-            const bloomDistanceFactor = Math.pow(bloomProgress, 0.7);
-            const currentDistance = review.distance * bloomDistanceFactor;
-            
-            const tx = Math.cos(rad) * currentDistance;
-            const ty = Math.sin(rad) * currentDistance;
-            
-            // Cards scale up from center
-            const scale = 0.5 + (bloomProgress * 0.5); 
-            
-            // Cards are visible immediately and spread as user scrolls
-            const opacity = bloomProgress === 0 ? 0 : Math.min(1, bloomProgress * 10);
-
-            return (
-              <div
-                key={review.id}
-                className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] md:w-[360px] p-6 md:p-10 rounded-[2.5rem] shadow-2xl transition-all duration-75 pointer-events-auto ${review.color}`}
-                style={{
-                  transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(${review.rotation}deg) scale(${scale})`,
-                  opacity: opacity,
-                  zIndex: 100,
-                }}
-              >
-                <div className="mb-4">
-                  <Quote size={40} className={`${review.textColor} opacity-30`} />
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-12 -mx-6 px-6 no-scrollbar relative z-20">
+          {REVIEWS.map((review) => (
+            <div
+              key={`mobile-${review.id}`}
+              className={`snap-center shrink-0 w-[300px] flex flex-col p-8 rounded-[2rem] shadow-xl ${review.color}`}
+            >
+              <div className="mb-4">
+                <Quote size={32} className={`${review.textColor} opacity-30`} />
+              </div>
+              
+              <p className={`font-serif-premium text-lg mb-8 leading-snug tracking-tight ${review.textColor} flex-grow`}>
+                {review.content}
+              </p>
+              
+              <div className="flex items-center gap-4 mt-auto border-t pt-5 border-black/5">
+                <div className="relative shrink-0">
+                  <img 
+                    src={review.avatar} 
+                    alt={review.name} 
+                    className="w-10 h-10 rounded-full border-2 border-white/50 shadow-md object-cover"
+                  />
+                  <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
                 </div>
-                
-                <p className={`font-serif-premium text-lg md:text-xl mb-8 leading-tight tracking-tight ${review.textColor}`}>
-                  {review.content}
-                </p>
-                
-                <div className="flex items-center gap-4 mt-auto border-t pt-6 border-black/5">
-                  <div className="relative">
-                    <img 
-                      src={review.avatar} 
-                      alt={review.name} 
-                      className="w-10 h-10 rounded-full border-2 border-white/50 shadow-md"
-                    />
-                    <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className={`font-bold text-sm tracking-tight leading-none mb-1 ${review.textColor}`}>{review.name}</span>
-                    <span className={`text-[9px] uppercase tracking-[0.2em] font-black opacity-40 ${review.textColor}`}>
-                      {review.source}
-                    </span>
-                  </div>
+                <div className="flex flex-col min-w-0">
+                  <span className={`font-bold text-sm tracking-tight leading-none mb-1 truncate ${review.textColor}`}>{review.name}</span>
+                  <span className={`text-[9px] uppercase tracking-[0.2em] font-black opacity-40 truncate ${review.textColor}`}>
+                    {review.source}
+                  </span>
                 </div>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
 
-        {/* Dynamic Atmospheric Glow */}
-        <div 
-          className="absolute inset-0 pointer-events-none transition-opacity duration-1000 z-0"
-          style={{ opacity: bloomProgress * 0.6 }}
-        >
-          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[180px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[180px]" />
+        <div className="flex justify-center mt-2">
+          <button className="group pointer-events-auto inline-flex items-center gap-4 px-10 py-5 bg-white text-black rounded-full font-black text-xs tracking-[0.3em] uppercase transition-all hover:bg-zinc-200 shadow-xl active:scale-95">
+            See Their Stories
+            <ArrowRight size={16} className="transition-transform group-hover:translate-x-2" />
+          </button>
+        </div>
+      </div>
+
+      {/* =========================================
+          DESKTOP LAYOUT (GSAP Bloom Animation)
+          ========================================= */}
+      <div className="hidden lg:block relative z-20">
+        <div ref={stickyContainerRef} className="h-screen w-full flex items-center justify-center overflow-hidden">
+          
+          <div className="bloom-text max-w-[1400px] mx-auto px-6 text-center z-10 pointer-events-none">
+            <p className="font-script text-4xl text-cyan-400 mb-6 drop-shadow-lg">Real people. Real departures.</p>
+            <h2 className="font-serif-premium text-6xl md:text-9xl text-white mb-8 leading-[0.9] uppercase tracking-tighter">
+              They Almost Didn’t<br />
+              <span className="italic">Go Either</span>
+            </h2>
+            <p className="text-zinc-400 text-xl md:text-2xl font-medium max-w-3xl mx-auto mb-12">
+              Until they did. And now they don’t stop talking about it.
+            </p>
+            <button className="group pointer-events-auto inline-flex items-center gap-6 px-12 py-6 bg-white text-black rounded-full font-black text-xs tracking-[0.4em] uppercase transition-all hover:bg-zinc-200 shadow-2xl active:scale-95">
+              See Their Stories
+              <ArrowRight size={20} className="transition-transform group-hover:translate-x-2" />
+            </button>
+          </div>
+
+          <div className="absolute inset-0 z-20 pointer-events-none">
+            {REVIEWS.map((review) => (
+                <div
+                  key={review.id}
+                  className={`bloom-card absolute top-1/2 left-1/2 w-[280px] md:w-[360px] p-6 md:p-10 rounded-[2.5rem] shadow-2xl pointer-events-auto opacity-0 ${review.color}`}
+                  data-distance={review.distance}
+                  data-angle={review.baseAngle}
+                  data-rotation={review.rotation}
+                  style={{ zIndex: 100 }}
+                >
+                  <div className="mb-4">
+                    <Quote size={40} className={`${review.textColor} opacity-30`} />
+                  </div>
+                  
+                  <p className={`font-serif-premium text-lg md:text-xl mb-8 leading-tight tracking-tight ${review.textColor}`}>
+                    {review.content}
+                  </p>
+                  
+                  <div className="flex items-center gap-4 mt-auto border-t pt-6 border-black/5">
+                    <div className="relative">
+                      <img 
+                        src={review.avatar} 
+                        alt={review.name} 
+                        className="w-10 h-10 rounded-full border-2 border-white/50 shadow-md"
+                      />
+                      <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className={`font-bold text-sm tracking-tight leading-none mb-1 ${review.textColor}`}>{review.name}</span>
+                      <span className={`text-[9px] uppercase tracking-[0.2em] font-black opacity-40 ${review.textColor}`}>
+                        {review.source}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+            ))}
+          </div>
+
+          <div className="atmospheric-glow absolute inset-0 pointer-events-none z-0 opacity-0">
+            <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[180px]" />
+            <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[180px]" />
+          </div>
         </div>
       </div>
     </section>

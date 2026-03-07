@@ -16,10 +16,10 @@ const WhyChooseUs: React.FC = () => {
             <Heart fill="#f43f5e" className="text-rose-500" size={32} />
           </div>
           {/* Main Heading - Preserved as requested */}
-          <h2 className="font-serif-premium text-6xl md:text-8xl lg:text-9xl text-zinc-900 leading-[0.85] text-center uppercase tracking-tighter">
+          <h2 className="font-serif-premium text-5xl md:text-7xl lg:text-[7vw] xl:text-[8vw] text-zinc-900 leading-[0.85] text-center uppercase tracking-tighter">
             BECAUSE<br />
-            <span className="flex items-center justify-center gap-4">
-               WINGING <div className="w-16 h-16 md:w-24 md:h-24 rounded-full overflow-hidden border-4 border-zinc-900 shadow-xl">
+            <span className="flex items-center justify-center gap-2 md:gap-4">
+               WINGING <div className="w-12 h-12 md:w-20 md:h-20 lg:w-24 lg:h-24 rounded-full overflow-hidden border-[3px] md:border-4 border-zinc-900 shadow-xl shrink-0">
                  <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=200&auto=format&fit=crop" className="w-full h-full object-cover" alt="Paris" />
                </div> IT IS
             </span>

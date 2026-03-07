@@ -41,9 +41,9 @@ const Footer: React.FC = () => {
       {/* 2. Visual Brand Section inspired by Mammoth Murals / Air Valet */}
       <div className="relative mb-24">
         {/* Top Nav Row */}
-        <div className="max-w-[1600px] mx-auto px-8 md:px-16 flex justify-between items-center mb-12 border-b border-black/10 pb-8">
+        <div className="max-w-[1600px] mx-auto px-8 md:px-16 flex flex-wrap justify-center md:justify-between items-center gap-6 md:gap-4 mb-12 border-b border-black/10 pb-8">
           {['HOME', 'WORK', 'ABOUT', 'SERVICES', 'CONTACT'].map((link) => (
-            <a key={link} href="#" className="text-xl md:text-3xl font-black tracking-tighter hover:text-red-600 transition-colors">
+            <a key={link} href="#" className="text-lg sm:text-xl md:text-3xl font-black tracking-tighter hover:text-red-600 transition-colors">
               {link}
             </a>
           ))}
@@ -59,13 +59,13 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Large Title - Updated to AIR VALET TRAVEL */}
-          <div className="relative text-center">
-            <h2 className="text-[10rem] md:text-[18rem] lg:text-[22rem] font-black leading-[0.75] tracking-tighter uppercase whitespace-nowrap overflow-visible">
-              AIR VALET<br />TRAVEL
+          <div className="relative text-center w-full max-w-[100vw] overflow-hidden px-4">
+            <h2 className="text-[3.5rem] sm:text-[5rem] md:text-[10rem] lg:text-[16rem] xl:text-[22rem] font-black leading-[0.8] tracking-tighter uppercase whitespace-normal sm:whitespace-nowrap overflow-visible">
+              AIR VALET<br className="sm:hidden" /> <span className="hidden sm:inline"> </span> TRAVEL
             </h2>
             {/* Handwritten Overlay */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full">
-              <span className="font-script text-6xl md:text-8xl lg:text-[12rem] text-red-600 drop-shadow-[0_4px_4px_rgba(255,255,255,0.4)] whitespace-nowrap transform -rotate-6 inline-block">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full px-2">
+              <span className="font-script text-3xl sm:text-5xl md:text-7xl lg:text-9xl xl:text-[12rem] text-red-600 drop-shadow-[0_4px_4px_rgba(255,255,255,0.4)] whitespace-normal sm:whitespace-nowrap transform -rotate-6 inline-block leading-tight">
                 Last year you said next year
               </span>
             </div>
@@ -124,13 +124,13 @@ const Footer: React.FC = () => {
             <p className="text-zinc-400 text-sm leading-relaxed">
               Sign up for the monthly dispatch. No spam, just pure discovery and early access to global expeditions.
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-4">
               <input 
                 type="email" 
                 placeholder="Email address" 
-                className="bg-white/5 border border-white/10 rounded-full px-6 py-4 flex-1 text-sm font-bold focus:outline-none focus:border-red-500 transition-colors"
+                className="bg-white/5 border border-white/10 rounded-full px-6 py-4 w-full sm:flex-1 text-sm font-bold focus:outline-none focus:border-red-500 transition-colors"
               />
-              <button className="bg-white text-black px-8 py-4 rounded-full font-black text-[10px] tracking-widest uppercase hover:bg-red-600 hover:text-white transition-all">
+              <button className="bg-white text-black px-8 py-4 rounded-full font-black text-[10px] tracking-widest uppercase hover:bg-red-600 hover:text-white transition-all w-full sm:w-auto shrink-0">
                 Subscribe
               </button>
             </div>

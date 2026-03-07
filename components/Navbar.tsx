@@ -105,7 +105,7 @@ const Navbar: React.FC<NavbarProps> = ({ onCategorySelect, activeCategory }) => 
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 bg-black/98 flex flex-col items-center justify-center gap-8 animate-in fade-in duration-300">
+        <div className="lg:hidden fixed inset-0 bg-black/98 flex flex-col items-center justify-center gap-8 animate-in fade-in duration-300 overflow-y-auto py-20">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}

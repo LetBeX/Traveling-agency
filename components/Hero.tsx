@@ -19,7 +19,7 @@ const Hero: React.FC<HeroProps> = ({ category }) => {
         </div>
         
         {/* Main Title - Playfair Display for that premium editorial look */}
-        <h1 className="font-serif-premium text-6xl md:text-[8rem] lg:text-[11rem] text-white leading-[0.95] mb-12 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+        <h1 className="font-serif-premium text-5xl md:text-7xl lg:text-[8vw] xl:text-[9vw] text-white leading-[0.95] mb-12 animate-in fade-in slide-in-from-bottom-8 duration-1000">
           Last Year You<br />
           <span className="italic">Said Next Year</span>
         </h1>
@@ -32,11 +32,12 @@ const Hero: React.FC<HeroProps> = ({ category }) => {
           <div className="w-12 h-[1px] bg-white/30 mx-auto"></div>
         </div>
 
-        {/* Minimal Scroll Indicator */}
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 opacity-40">
-          <span className="text-[9px] tracking-[0.5em] font-bold uppercase">Discover</span>
-          <div className="w-[1px] h-16 bg-gradient-to-b from-white to-transparent"></div>
-        </div>
+      </div>
+
+      {/* Minimal Scroll Indicator - Moved outside the text container to anchor to screen bottom */}
+      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 opacity-40 z-20">
+        <span className="text-[9px] tracking-[0.5em] font-bold uppercase text-white">Discover</span>
+        <div className="w-[1px] h-16 bg-gradient-to-b from-white to-transparent"></div>
       </div>
     </div>
   );

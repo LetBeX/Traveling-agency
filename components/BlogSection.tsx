@@ -73,7 +73,7 @@ const BlogSection: React.FC = () => {
               <div 
                 key={post.id}
                 onMouseEnter={() => setActiveId(post.id)}
-                className={`relative rounded-[3rem] overflow-hidden transition-all duration-700 ease-in-out cursor-pointer group shadow-xl ${
+                className={`relative rounded-[3rem] overflow-hidden transition-all duration-700 ease-in-out cursor-pointer group shadow-xl min-h-[400px] lg:min-h-0 ${
                   isActive ? 'flex-[2.5]' : 'flex-1'
                 } ${isActive ? 'z-10' : 'z-0'}`}
               >
@@ -101,12 +101,12 @@ const BlogSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/4 -translate-y-1/2 w-full max-w-md bg-white p-10 rounded-[2.5rem] shadow-2xl transform transition-transform duration-700 delay-100 translate-x-[-15%] md:translate-x-[-25%]">
-                    <div className="flex items-center gap-2 mb-4">
+                  <div className="absolute inset-x-4 bottom-4 md:inset-x-auto md:bottom-auto md:top-1/2 md:left-1/2 w-auto md:w-full md:max-w-md bg-white p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] shadow-2xl transform transition-transform duration-700 delay-100 translate-x-0 md:-translate-x-[25%] md:-translate-y-1/2">
+                    <div className="flex items-center gap-2 mb-3 md:mb-4">
                       <div className="w-1.5 h-1.5 rounded-full bg-zinc-400"></div>
                       <span className="text-zinc-400 text-[10px] font-bold uppercase tracking-[0.3em]">{post.category}</span>
                     </div>
-                    <h3 className="font-serif-premium text-4xl md:text-5xl text-zinc-900 leading-tight tracking-tighter mb-8">
+                    <h3 className="font-serif-premium text-2xl sm:text-3xl md:text-5xl text-zinc-900 leading-tight tracking-tighter mb-6 md:mb-8">
                       {post.title}
                     </h3>
                     <div className="flex items-center gap-2">
